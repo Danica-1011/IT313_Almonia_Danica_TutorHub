@@ -5,6 +5,11 @@ import {
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
 
+export type AuthStackParamList = {
+  Login: undefined;
+  Register: undefined;
+};
+
 export type AppTabParamList = {
   Sessions: undefined;
   MyBookings: undefined;
@@ -17,8 +22,22 @@ export type RootStackParamList = {
   BookSession: { sessionId: number };
 };
 
+export type LoginScreenProps = NativeStackScreenProps<
+  AuthStackParamList,
+  "Login"
+>;
+export type RegisterScreenProps = NativeStackScreenProps<
+  AuthStackParamList,
+  "Register"
+>;
+
 export type SessionsTabProps = CompositeScreenProps<
   BottomTabScreenProps<AppTabParamList, "Sessions">,
+  NativeStackScreenProps<RootStackParamList>
+>;
+
+export type MyBookingsTabProps = CompositeScreenProps<
+  BottomTabScreenProps<AppTabParamList, "MyBookings">,
   NativeStackScreenProps<RootStackParamList>
 >;
 
