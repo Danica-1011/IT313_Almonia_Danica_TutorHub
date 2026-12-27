@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useCallback } from "react";
 import {
   View,
   Text,
@@ -9,11 +9,14 @@ import {
   StyleSheet,
 } from "react-native";
 import { useSessions } from "@/hooks/useSessions";
+import { useBookings } from "@/hooks/useBookings";
 import { useFilterStore } from "@/store/useFilterStore";
 import { type FilterCategory, filterSessions } from "@/utils/filterSessions";
+import { hasConflict } from "@/utils/hasConflict";
 import { SessionsTabProps } from "@/navigation/types";
 import SessionCard from "@/components/SessionCard";
 import FilterChip from "@/components/FilterChip";
+import StatusView from "@/components/StatusView";
 
 const CATEGORIES: FilterCategory[] = [
   "All",
@@ -25,25 +28,50 @@ const CATEGORIES: FilterCategory[] = [
 ];
 
 export default function SessionsScreen({ navigation }: SessionsTabProps) {
-  const { sessions, refetch } = useSessions();
+  const {
+    data: sessions = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isRefetching,
+  } = useSessions();
+  const { data: bookings = [] } = useBookings();
 
-  // Read with individual selectors, never the whole store (Requirement F9)
   const query = useFilterStore((s) => s.query);
   const category = useFilterStore((s) => s.category);
   const setQuery = useFilterStore((s) => s.setQuery);
   const setCategory = useFilterStore((s) => s.setCategory);
   const clearFilters = useFilterStore((s) => s.clearFilters);
 
-  const [refreshing, setRefreshing] = useState(false);
+  const bookedSessions = useMemo(() => {
+    const ids = new Set(bookings.map((b) => b.session_id));
+    return sessions.filter((s) => ids.has(s.id));
+  }, [sessions, bookings]);
 
-  const filtered = filterSessions(sessions, query, category);
+  const filtered = useMemo(
+    () => filterSessions(sessions, query, category),
+    [sessions, query, category]
+  );
+
+  const handleOpenSession = useCallback(
+    (sessionId: number) => {
+      navigation.navigate("SessionDetails", { sessionId });
+    },
+    [navigation]
+  );
+
+  if (isLoading) return <StatusView loading />;
+  if (isError) {
+    return (
+      <StatusView
+        error={error instanceof Error ? error.message : "Failed to load."}
+        onRetry={() => refetch()}
+      />
+    );
+  }
+
   const hasActiveFilter = query.trim() !== "" || category !== "All";
-
-  const handleRefresh = async () => {
-    setRefreshing(true);
-    await refetch();
-    setRefreshing(false);
-  };
 
   return (
     <View style={styles.container}>
@@ -78,8 +106,8 @@ export default function SessionsScreen({ navigation }: SessionsTabProps) {
       <FlatList
         data={filtered}
         keyExtractor={(item) => String(item.id)}
-        refreshing={refreshing}
-        onRefresh={handleRefresh}
+        refreshing={isRefetching}
+        onRefresh={() => refetch()}
         ListHeaderComponent={
           <Text style={styles.countHeader}>
             {filtered.length}{" "}
@@ -89,15 +117,22 @@ export default function SessionsScreen({ navigation }: SessionsTabProps) {
         ListEmptyComponent={
           <Text style={styles.emptyText}>No sessions match your search.</Text>
         }
-        renderItem={({ item }) => (
-          <SessionCard
-            session={item}
-            booked={false}
-            onPress={(id) =>
-              navigation.navigate("SessionDetails", { sessionId: id })
-            }
-          />
-        )}
+        renderItem={({ item }) => {
+          const booking = bookings.find((b) => b.session_id === item.id);
+          const isBooked = Boolean(booking);
+          const isConflict =
+            !isBooked && hasConflict(item, bookedSessions) !== null;
+
+          return (
+            <SessionCard
+              session={item}
+              booked={isBooked}
+              checkedIn={Boolean(booking?.checked_in)}
+              conflict={isConflict}
+              onPress={handleOpenSession}
+            />
+          );
+        }}
       />
     </View>
   );
@@ -110,11 +145,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 14,
   },
-  searchRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
+  searchRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   searchInput: {
     flex: 1,
     backgroundColor: "#F8FAFC",
@@ -134,15 +165,8 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 10,
   },
-  clearBtnText: {
-    fontSize: 13,
-    fontWeight: "bold",
-    color: "#1E293B",
-  },
-  chipsRow: {
-    marginTop: 12,
-    marginBottom: 8,
-  },
+  clearBtnText: { fontSize: 13, fontWeight: "bold", color: "#1E293B" },
+  chipsRow: { marginTop: 12, marginBottom: 8 },
   countHeader: {
     fontSize: 13,
     color: "#64748B",
