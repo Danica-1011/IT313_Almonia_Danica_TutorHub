@@ -2,6 +2,7 @@ import React from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Ionicons } from "@expo/vector-icons";
 import { AppTabParamList } from "@/navigation/types";
+import { useBookings } from "@/hooks/useBookings";
 import SessionsScreen from "@/screens/SessionsScreen";
 import MyBookingsScreen from "@/screens/MyBookingsScreen";
 import ProfileScreen from "@/screens/ProfileScreen";
@@ -9,7 +10,8 @@ import ProfileScreen from "@/screens/ProfileScreen";
 const Tab = createBottomTabNavigator<AppTabParamList>();
 
 export default function AppTabs() {
-  const bookingCount = 0;
+  const { data: bookings = [] } = useBookings();
+  const bookingCount = bookings.length;
 
   return (
     <Tab.Navigator
@@ -17,6 +19,7 @@ export default function AppTabs() {
         headerStyle: { backgroundColor: "#FEF08A" },
         headerTintColor: "#1E293B",
         headerTitleStyle: { fontWeight: "bold" },
+        sceneStyle: { backgroundColor: "#FFFFFF" },
         tabBarStyle: {
           backgroundColor: "#FFFFFF",
           borderTopColor: "#FEF08A",
