@@ -3,14 +3,17 @@ import {
   View,
   Text,
   TextInput,
+  Pressable,
   FlatList,
   ScrollView,
   StyleSheet,
 } from "react-native";
-import { starterSessions } from "../data/sessions";
-import { FilterCategory, filterSessions } from "../utils/filterSessions";
-import SessionCard from "../components/SessionCard";
-import FilterChip from "../components/FilterChip";
+import { useSessions } from "@/hooks/useSessions";
+import { useFilterStore } from "@/store/useFilterStore";
+import { type FilterCategory, filterSessions } from "@/utils/filterSessions";
+import { SessionsTabProps } from "@/navigation/types";
+import SessionCard from "@/components/SessionCard";
+import FilterChip from "@/components/FilterChip";
 
 const CATEGORIES: FilterCategory[] = [
   "All",
@@ -21,29 +24,43 @@ const CATEGORIES: FilterCategory[] = [
   "Business",
 ];
 
-import { SessionsTabProps } from "../navigation/types"; 
-
 export default function SessionsScreen({ navigation }: SessionsTabProps) {
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<FilterCategory>("All");
+  const { sessions, refetch } = useSessions();
+
+  // Read with individual selectors, never the whole store (Requirement F9)
+  const query = useFilterStore((s) => s.query);
+  const category = useFilterStore((s) => s.category);
+  const setQuery = useFilterStore((s) => s.setQuery);
+  const setCategory = useFilterStore((s) => s.setCategory);
+  const clearFilters = useFilterStore((s) => s.clearFilters);
+
   const [refreshing, setRefreshing] = useState(false);
 
-  const filtered = filterSessions(starterSessions, query, category);
+  const filtered = filterSessions(sessions, query, category);
+  const hasActiveFilter = query.trim() !== "" || category !== "All";
 
-  const handleRefresh = () => {
+  const handleRefresh = async () => {
     setRefreshing(true);
-    setTimeout(() => setRefreshing(false), 600);
+    await refetch();
+    setRefreshing(false);
   };
 
   return (
     <View style={styles.container}>
-      <TextInput
-        style={styles.searchInput}
-        placeholder="Search subject or tutor"
-        placeholderTextColor="#94A3B8"
-        value={query}
-        onChangeText={setQuery}
-      />
+      <View style={styles.searchRow}>
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Search subject or tutor"
+          placeholderTextColor="#94A3B8"
+          value={query}
+          onChangeText={setQuery}
+        />
+        {hasActiveFilter ? (
+          <Pressable style={styles.clearBtn} onPress={clearFilters}>
+            <Text style={styles.clearBtnText}>Clear</Text>
+          </Pressable>
+        ) : null}
+      </View>
 
       <View style={styles.chipsRow}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -89,18 +106,37 @@ export default function SessionsScreen({ navigation }: SessionsTabProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FFFDF2",
+    backgroundColor: "#FFFFFF",
     paddingHorizontal: 16,
     paddingTop: 14,
   },
+  searchRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
   searchInput: {
-    backgroundColor: "#FFFFFF",
+    flex: 1,
+    backgroundColor: "#F8FAFC",
     borderWidth: 1,
-    borderColor: "#FDE68A",
+    borderColor: "#E2E8F0",
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 10,
     fontSize: 15,
+    color: "#1E293B",
+  },
+  clearBtn: {
+    backgroundColor: "#FEF08A",
+    borderWidth: 1,
+    borderColor: "#FACC15",
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 10,
+  },
+  clearBtnText: {
+    fontSize: 13,
+    fontWeight: "bold",
     color: "#1E293B",
   },
   chipsRow: {
@@ -109,7 +145,7 @@ const styles = StyleSheet.create({
   },
   countHeader: {
     fontSize: 13,
-    color: "#713F12",
+    color: "#64748B",
     fontWeight: "600",
     marginVertical: 8,
   },
