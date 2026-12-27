@@ -29,21 +29,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 18,
-    backgroundColor: "#FEF9C3",
+    backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#FDE68A",
+    borderColor: "#E2E8F0",
     marginRight: 8,
   },
   chipSelected: {
-    backgroundColor: "#1A1751",
-    borderColor: "#1A1751",
+    backgroundColor: "#FEF08A",
+    borderColor: "#FACC15",
   },
   chipText: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#713F12",
+    color: "#64748B",
   },
   chipTextSelected: {
-    color: "#FEF08A",
+    color: "#1E293B",
   },
 });

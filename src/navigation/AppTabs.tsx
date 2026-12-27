@@ -1,10 +1,10 @@
 import React from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Ionicons } from "@expo/vector-icons";
-import { AppTabParamList } from "./types";
-import SessionsScreen from "../screens/SessionsScreen";
-import MyBookingsScreen from "../screens/MyBookingsScreen";
-import ProfileScreen from "../screens/ProfileScreen";
+import { AppTabParamList } from "@/navigation/types";
+import SessionsScreen from "@/screens/SessionsScreen";
+import MyBookingsScreen from "@/screens/MyBookingsScreen";
+import ProfileScreen from "@/screens/ProfileScreen";
 
 const Tab = createBottomTabNavigator<AppTabParamList>();
 
@@ -14,13 +14,15 @@ export default function AppTabs() {
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
-        headerStyle: { backgroundColor: "#1A1751" },
-        headerTintColor: "#FFFFFF",
+        headerStyle: { backgroundColor: "#FEF08A" },
+        headerTintColor: "#1E293B",
+        headerTitleStyle: { fontWeight: "bold" },
         tabBarStyle: {
-          backgroundColor: "#FFFBEB",
-          borderTopColor: "#FDE68A",
+          backgroundColor: "#FFFFFF",
+          borderTopColor: "#FEF08A",
+          borderTopWidth: 2,
         },
-        tabBarActiveTintColor: "#1A1751",
+        tabBarActiveTintColor: "#A16207",
         tabBarInactiveTintColor: "#94A3B8",
         tabBarIcon: ({ color, size }) => {
           const icons: Record<
