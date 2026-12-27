@@ -1,11 +1,11 @@
 import { Category, TutorSession } from "../types/tutoring";
 
-export type FilterSessions = Category | "All";
+export type FilterCategory = Category | "All";
 
 export function filterSessions(
     sessions: TutorSession[],
     query: string,
-    category: FilterSessions
+    category: FilterCategory
 ): TutorSession[] {
     const cleanQuery = query.trim().toLowerCase();
 
