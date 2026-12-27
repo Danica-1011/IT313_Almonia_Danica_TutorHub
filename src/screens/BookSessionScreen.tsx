@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useLayoutEffect } from "react";
 import {
   Text,
   ScrollView,
@@ -8,22 +8,29 @@ import {
   Alert,
   StyleSheet,
 } from "react-native";
-import { starterSessions } from "../data/sessions";
-import { BookSessionProps } from "../navigation/types";
-import FormField from "../components/FormField";
-import PrimaryButton from "../components/PrimaryButton";
+import { useSessions } from "@/hooks/useSessions";
+import { BookSessionProps } from "@/navigation/types";
+import FormField from "@/components/FormField";
+import PrimaryButton from "@/components/PrimaryButton";
 
 export default function BookSessionScreen({
   route,
   navigation,
 }: BookSessionProps) {
-  const session = starterSessions.find((s) => s.id === route.params.sessionId);
+  const { sessions } = useSessions();
+  const session = sessions.find((s) => s.id === route.params.sessionId);
 
   const [studentId, setStudentId] = useState("");
   const [topic, setTopic] = useState("");
   const [errors, setErrors] = useState<{ studentId?: string; topic?: string }>(
     {}
   );
+
+  useLayoutEffect(() => {
+    if (session) {
+      navigation.setOptions({ title: `Book ${session.subject}` });
+    }
+  }, [navigation, session]);
 
   const handleSubmit = () => {
     Keyboard.dismiss();
@@ -88,7 +95,7 @@ export default function BookSessionScreen({
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: "#FFFDF2" },
+  flex: { flex: 1, backgroundColor: "#FFFFFF" },
   content: { padding: 20 },
   sessionInfo: {
     backgroundColor: "#FEF9C3",
