@@ -1,16 +1,20 @@
 import React from "react";
 import { View, Text, Pressable, Platform, StyleSheet } from "react-native";
-import { TutorSession } from "../types/tutoring";
+import { TutorSession } from "@/types/tutoring";
 
-type SessionCardProps = {
+export type SessionCardProps = {
   session: TutorSession;
   booked: boolean;
+  checkedIn?: boolean;
+  conflict?: boolean;
   onPress: (sessionId: number) => void;
 };
 
-export default function SessionCard({
+function SessionCardComponent({
   session,
   booked,
+  checkedIn = false,
+  conflict = false,
   onPress,
 }: SessionCardProps) {
   const initial = session.subject.charAt(0).toUpperCase();
@@ -29,9 +33,17 @@ export default function SessionCard({
           <Text style={styles.subject} numberOfLines={1}>
             {session.subject}
           </Text>
-          {booked ? (
+          {checkedIn ? (
+            <View style={styles.checkedBadge}>
+              <Text style={styles.checkedBadgeText}>Checked in</Text>
+            </View>
+          ) : booked ? (
             <View style={styles.bookedBadge}>
               <Text style={styles.bookedBadgeText}>Booked</Text>
+            </View>
+          ) : conflict ? (
+            <View style={styles.conflictBadge}>
+              <Text style={styles.conflictBadgeText}>Conflict</Text>
             </View>
           ) : null}
         </View>
@@ -49,6 +61,9 @@ export default function SessionCard({
   );
 }
 
+const SessionCard = React.memo(SessionCardComponent);
+export default SessionCard;
+
 const styles = StyleSheet.create({
   card: {
     flexDirection: "row",
@@ -58,12 +73,12 @@ const styles = StyleSheet.create({
     padding: 14,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: "#FDE68A",
+    borderColor: "#E2E8F0",
     ...Platform.select({
       ios: {
-        shadowColor: "#CA8A04",
+        shadowColor: "#000000",
         shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
+        shadowOpacity: 0.06,
         shadowRadius: 4,
       },
       android: {
@@ -71,9 +86,7 @@ const styles = StyleSheet.create({
       },
     }),
   },
-  cardPressed: {
-    backgroundColor: "#FEF9C3",
-  },
+  cardPressed: { backgroundColor: "#FEF9C3" },
   avatar: {
     width: 44,
     height: 44,
@@ -82,26 +95,15 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginRight: 12,
   },
-  avatarText: {
-    color: "#FFFFFF",
-    fontSize: 18,
-    fontWeight: "bold",
-  },
-  body: {
-    flex: 1,
-  },
+  avatarText: { color: "#FFFFFF", fontSize: 18, fontWeight: "bold" },
+  body: { flex: 1 },
   titleRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 8,
   },
-  subject: {
-    flex: 1,
-    fontSize: 16,
-    fontWeight: "bold",
-    color: "#1A1751",
-  },
+  subject: { flex: 1, fontSize: 16, fontWeight: "bold", color: "#1E293B" },
   bookedBadge: {
     backgroundColor: "#FEF08A",
     paddingHorizontal: 8,
@@ -110,20 +112,21 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#FACC15",
   },
-  bookedBadgeText: {
-    fontSize: 11,
-    fontWeight: "bold",
-    color: "#713F12",
+  bookedBadgeText: { fontSize: 11, fontWeight: "bold", color: "#713F12" },
+  checkedBadge: {
+    backgroundColor: "#DCFCE7",
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 10,
   },
-  meta: {
-    fontSize: 12,
-    color: "#64748B",
-    marginTop: 3,
-    marginBottom: 5,
+  checkedBadgeText: { fontSize: 11, fontWeight: "bold", color: "#166534" },
+  conflictBadge: {
+    backgroundColor: "#FEE2E2",
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 10,
   },
-  description: {
-    fontSize: 13,
-    color: "#334155",
-    lineHeight: 18,
-  },
+  conflictBadgeText: { fontSize: 11, fontWeight: "bold", color: "#B91C1C" },
+  meta: { fontSize: 12, color: "#64748B", marginTop: 3, marginBottom: 5 },
+  description: { fontSize: 13, color: "#334155", lineHeight: 18 },
 });
