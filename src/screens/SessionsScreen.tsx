@@ -21,11 +21,9 @@ const CATEGORIES: FilterCategory[] = [
   "Business",
 ];
 
-type SessionsScreenProps = {
-  onOpenSession?: (sessionId: number) => void;
-};
+import { SessionsTabProps } from "../navigation/types"; 
 
-export default function SessionsScreen({ onOpenSession }: SessionsScreenProps) {
+export default function SessionsScreen({ navigation }: SessionsTabProps) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<FilterCategory>("All");
   const [refreshing, setRefreshing] = useState(false);
@@ -78,7 +76,9 @@ export default function SessionsScreen({ onOpenSession }: SessionsScreenProps) {
           <SessionCard
             session={item}
             booked={false}
-            onPress={(id) => onOpenSession?.(id)}
+            onPress={(id) =>
+              navigation.navigate("SessionDetails", { sessionId: id })
+            }
           />
         )}
       />
