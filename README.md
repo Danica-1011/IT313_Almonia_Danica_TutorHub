@@ -4,7 +4,7 @@ TutorHub is a React Native mobile application built with Expo, TypeScript, and S
 
 ## App Screenshots
 
-| Login | Sessions & Filters | Session Details & Check-In | My Bookings / Profile |
+| Login | Sessions | Session Details | My Bookings | Profile |
 | :---: | :---: | :---: | :---: |
 | ![Login](./screenshots/LoginPage.jpg) | ![Sessions](./screenshots/SessionsPage.jpg) | ![Details](./screenshots/DetailsPage.jpg) | ![Profile](./screenshots/ProfilePage.jpg) | ![MyBookings](./screenshots/BookingsPage.jpg) |
 
