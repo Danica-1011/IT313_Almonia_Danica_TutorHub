@@ -1,25 +1,62 @@
 {
   "expo": {
-    "name": "IT313_Almonia_Danica_TutorHub",
-    "slug": "IT313_Almonia_Danica_TutorHub",
+    "name": "TutorHub",
+    "slug": "tutorhub",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FEF08A"
+    },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.almonia.tutorhub",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "TutorHub accesses your photo library only when you choose a student profile picture.",
+        "NSCameraUsageDescription": "TutorHub uses your camera only when you take a student profile picture.",
+        "NSLocationWhenInUseUsageDescription": "TutorHub checks your location only when you tap Check in to verify you are within 200 meters of the tutoring room."
+      }
     },
     "android": {
+      "package": "com.almonia.tutorhub",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#FEF08A"
       },
-      "predictiveBackGestureEnabled": false
+      "permissions": [
+        "CAMERA",
+        "READ_MEDIA_IMAGES",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "POST_NOTIFICATIONS"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "TutorHub accesses your photo library only when you choose a student profile picture.",
+          "cameraPermission": "TutorHub uses your camera only when you take a student profile picture."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "TutorHub checks your location only when you tap Check in to verify you are within 200 meters of the tutoring room."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#FEF08A"
+        }
+      ]
+    ]
   }
 }
