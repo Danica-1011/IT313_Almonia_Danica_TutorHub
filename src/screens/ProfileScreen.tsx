@@ -19,8 +19,12 @@ import { signOutUser } from "@/services/authApi";
 export default function ProfileScreen() {
   const { session } = useAuth();
   const { data: bookings = [] } = useBookings();
-  const photoUri = useProfileStore((s) => s.photoUri);
-  const setPhotoUri = useProfileStore((s) => s.setPhotoUri);
+
+  const userId = session?.user.id ?? "";
+  const photoUri = useProfileStore((s) =>
+    userId ? s.photosByUser[userId] ?? null : null
+  );
+  const setPhotoForUser = useProfileStore((s) => s.setPhotoForUser);
 
   const [permStatus, setPermStatus] = useState<
     "idle" | "denied" | "blocked"
@@ -35,7 +39,7 @@ export default function ProfileScreen() {
       return;
     }
     setPermStatus("idle");
-    if (res.uri) setPhotoUri(res.uri);
+    if (res.uri && userId) setPhotoForUser(userId, res.uri);
   };
 
   const handleCamera = async () => {
@@ -45,7 +49,7 @@ export default function ProfileScreen() {
       return;
     }
     setPermStatus("idle");
-    if (res.uri) setPhotoUri(res.uri);
+    if (res.uri && userId) setPhotoForUser(userId, res.uri);
   };
 
   return (

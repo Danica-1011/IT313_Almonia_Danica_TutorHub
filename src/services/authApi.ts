@@ -7,6 +7,7 @@ export async function signInWithEmail(email: string, password: string) {
   });
 
   if (error) {
+    console.warn("SUPABASE LOGIN ERROR:", error.message);
     throw new Error("Wrong email or password.");
   }
   return data;
@@ -19,6 +20,7 @@ export async function registerWithEmail(email: string, password: string) {
   });
 
   if (error) {
+    console.warn("SUPABASE REGISTER ERROR:", error.message);
     if (error.message.toLowerCase().includes("already")) {
       throw new Error("An account with this email already exists.");
     }
