@@ -20,9 +20,9 @@ const mockSession: TutorSession = {
 };
 
 describe("SessionCard", () => {
-  it("renders session details, shows Booked badge, and fires onPress with id", () => {
+  it("renders session details, shows Booked badge, and fires onPress with id", async () => {
     const handlePress = jest.fn();
-    render(
+    await render(
       <SessionCard session={mockSession} booked={true} onPress={handlePress} />
     );
 
@@ -30,12 +30,12 @@ describe("SessionCard", () => {
     expect(screen.getByText("D")).toBeTruthy();
     expect(screen.getByText("Booked")).toBeTruthy();
 
-    fireEvent.press(screen.getByText("Data Structures"));
+    await fireEvent.press(screen.getByText("Data Structures"));
     expect(handlePress).toHaveBeenCalledWith(1);
   });
 
-  it("hides Booked badge when unbooked and shows Conflict badge when conflicting", () => {
-    render(
+  it("hides Booked badge when unbooked and shows Conflict badge when conflicting", async () => {
+    await render(
       <SessionCard
         session={mockSession}
         booked={false}
